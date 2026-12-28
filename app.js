@@ -1,5 +1,6 @@
 // Dessine la page à partir de donnees.json. Les règles de calcul sont dans calculs.js.
 import { ETATS, zone, etatFraicheur, fourchette, alerte, minutesParZone, bloc, prevision, duree } from './calculs.js';
+import { ouvrirCles, dechiffrer } from './coffre.js';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -139,20 +140,64 @@ function courbe(jours, prevu) {
 
 function afficher(d) {
   const passe = d.jours.slice(0, -1); // aujourd'hui n'est pas fini : il ne compte pas dans les bilans
-  $('page').hidden = false;
+  $('page').hidden = $('consensus').hidden = false;
   bandeau(d, passe); recuperation(d.jours); seances(d.prevu); zonesEtBlocs(passe); courbe(d.jours, d.prevu);
   const quand = new Date(d.maj).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  $('pied').textContent = `Dernière mise à jour : ${quand}.${d.demo ? ' Démonstration : tous les chiffres et les séances sont inventés.' : ''}`;
+  $('etat').textContent = `Dernière mise à jour : ${quand}.${d.demo ? ' Démonstration : tous les chiffres et les séances sont inventés.' : ''}`;
 }
 
-try {
-  const reponse = await fetch('donnees.json', { cache: 'no-cache' });
-  if (!reponse.ok) throw new Error(`donnees.json : ${reponse.status}`);
-  afficher(await reponse.json());
-} catch (erreur) {
+// Mémoire de l'appareil : on y garde une clé qui ne peut pas être exportée, jamais le mot de passe.
+function memoire(mode, action) {
+  return new Promise((ok, non) => {
+    const o = indexedDB.open('coffre', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('cles');
+    o.onerror = () => non(o.error);
+    o.onsuccess = () => {
+      const t = o.result.transaction('cles', mode), r = action(t.objectStore('cles'));
+      t.oncomplete = () => { o.result.close(); ok(r.result); };
+      t.onerror = t.onabort = () => { o.result.close(); non(t.error); };
+    };
+  });
+}
+
+async function lire(fichier, facultatif) {
+  const r = await fetch(fichier, { cache: 'no-cache' });
+  if (r.status === 404 && facultatif) return null;
+  if (!r.ok) throw new Error(`${fichier} : ${r.status}`);
+  return r.json();
+}
+
+async function ouvrirCoffre(cles, paquet) {
+  const montrer = d => { $('verrouiller').hidden = false; afficher(d); };
+  $('verrouiller').onclick = async () => { await memoire('readwrite', m => m.clear()).catch(() => {}); location.reload(); };
+  // La clé est rangée sous le nom de la clé publique : si les clés changent, l'ancienne ne sert plus.
+  const connue = await memoire('readonly', m => m.get(cles.publique.n)).catch(() => null);
+  if (connue) return montrer(await dechiffrer(paquet, connue));
+  $('date').textContent = ''; $('titre').textContent = 'Tes données sont protégées.'; $('serrure').hidden = false;
+  $('serrure').onsubmit = async e => {
+    e.preventDefault();
+    const bouton = $('serrure').querySelector('button'); bouton.disabled = true; $('refus').textContent = 'Ouverture…';
+    let cle;
+    try { cle = await ouvrirCles(cles, $('motdepasse').value); }
+    catch { $('refus').textContent = 'Mauvais mot de passe.'; bouton.disabled = false; $('motdepasse').select(); return; }
+    try {
+      const donnees = await dechiffrer(paquet, cle);
+      if ($('retenir').checked) await memoire('readwrite', m => { m.clear(); return m.put(cle, cles.publique.n); }).catch(() => {});
+      $('motdepasse').value = ''; $('serrure').hidden = true; montrer(donnees);
+    } catch (erreur) { $('serrure').hidden = true; panne(erreur); }
+  };
+}
+
+function panne(erreur) {
   console.error(erreur);
-  $('page').hidden = true;
-  $('date').textContent = '';
+  $('page').hidden = $('consensus').hidden = true;
+  $('date').textContent = $('infos').textContent = '';
   $('titre').textContent = 'Données illisibles.';
   $('coach').textContent = 'La page n’arrive pas à lire tes données. Vérifie ta connexion, puis recharge.';
 }
+
+try {
+  const paquet = await lire('donnees.chiffre.json', true);
+  if (paquet) await ouvrirCoffre(await lire('cles.json'), paquet);
+  else afficher(await lire('donnees.json')); // pas encore de données chiffrées : démonstration
+} catch (erreur) { panne(erreur); }

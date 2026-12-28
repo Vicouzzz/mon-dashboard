@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer mes clés</title>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="arc"></div>
+  <div class="in">
+    <header><h1>Crée ta serrure</h1>
+      <p class="dim">Tout se passe dans ton navigateur : ton mot de passe n’est envoyé nulle part.</p></header>
+    <form class="serrure" id="creation">
+      <label for="un">Ton mot de passe : 5 mots au hasard ou plus, séparés par des espaces</label>
+      <input id="un" type="password" autocomplete="new-password" required>
+      <label for="deux">Encore une fois</label>
+      <input id="deux" type="password" autocomplete="new-password" required>
+      <label class="coche"><input id="voir" type="checkbox"> Afficher ce que je tape</label>
+      <button class="fort">Créer mes clés</button>
+      <p id="message" role="status"></p>
+    </form>
+    <section id="resultat" hidden>
+      <h2>Copie ce texte dans GitHub</h2>
+      <p class="dim">Il peut être public : sans ton mot de passe, il ne permet pas de lire tes données. Note bien ton mot de passe avant de quitter cette page.</p>
+      <textarea id="texte" readonly rows="8" aria-label="Contenu de cles.json"></textarea>
+      <p><button id="copier" class="fort" type="button">Copier</button></p>
+      <p><a href="https://github.com/Vicouzzz/mon-dashboard/new/main?filename=cles.json">Ouvrir GitHub pour créer cles.json</a></p>
+    </section>
+  </div>
+  <script type="module" src="cles.js"></script>
+</body>
+</html>

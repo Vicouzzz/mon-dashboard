@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vicouzzz's Dashboard</title>
   <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">
   <meta name="theme-color" content="#0f0f11">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icones/icone-192.png">
@@ -24,8 +25,17 @@
       <h1 id="titre"></h1>
       <div class="facts" id="infos"></div>
       <p class="coach" id="coach"></p>
-      <small>Ce qui fait consensus : au moins 7 h de sommeil par nuit, l’essentiel du volume à basse intensité, une charge qui monte progressivement.</small>
+      <small id="consensus" hidden>Ce qui fait consensus : au moins 7 h de sommeil par nuit, l’essentiel du volume à basse intensité, une charge qui monte progressivement.</small>
     </header>
+
+    <!-- Affiché seulement quand les données sont chiffrées -->
+    <form class="serrure" id="serrure" hidden>
+      <label for="motdepasse">Mot de passe</label>
+      <input id="motdepasse" type="password" autocomplete="current-password" required>
+      <label class="coche"><input id="retenir" type="checkbox" checked> Rester connecté sur cet appareil</label>
+      <button class="fort">Ouvrir</button>
+      <p id="refus" role="status"></p>
+    </form>
 
     <main id="page" hidden>
       <section>
@@ -62,7 +72,7 @@
       </section>
     </main>
 
-    <footer id="pied"></footer>
+    <footer id="pied"><span id="etat"></span><br><button id="verrouiller" type="button" hidden>Verrouiller</button></footer>
   </div>
   <script type="module" src="app.js"></script>
 </body>

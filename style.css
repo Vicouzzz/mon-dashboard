@@ -33,3 +33,11 @@ footer{padding-block:20px 40px;font-size:14px;color:var(--dim)}
 .day{grid-template-columns:44px minmax(0,1fr) 76px;gap:6px 10px}.off svg{display:none}.day svg{grid-column:2/4;grid-row:2;height:44px}.z{grid-template-columns:100px minmax(0,1fr) 92px}.wk{gap:5px}.wk span{font-size:13px}}
 .vide{color:var(--dim)}
 [hidden]{display:none!important}
+/* Mot de passe */
+.serrure{display:grid;gap:10px;max-width:460px;padding-bottom:30px}
+.serrure input:not([type=checkbox]),textarea{width:100%;min-height:46px;padding:10px 12px;font:inherit;color:var(--ink);background:#1a1a1d;border:1px solid #55555c;border-radius:6px}
+textarea{font:13px/1.4 ui-monospace,monospace;margin-block:14px}
+input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--jaune);outline-offset:2px}
+.coche{display:flex;align-items:center;gap:10px;min-height:44px}.coche input{width:20px;height:20px}
+.fort{background:#1f6fc0;border-color:#1f6fc0;color:#fff;font-weight:600}.fort:disabled{opacity:.5}
+a{color:#6db3f5}#pied button{margin-top:12px}
