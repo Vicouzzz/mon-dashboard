@@ -4,20 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vicouzzz's Dashboard</title>
-  <style>
-    body { font-family: sans-serif; background: #10202b; color: white; padding: 24px; }
-    .cartes { display: flex; flex-wrap: wrap; gap: 16px; }
-    .carte { background: #1d3544; border-radius: 12px; padding: 20px; min-width: 140px; }
-    .valeur { font-size: 32px; font-weight: bold; color: #e80caa; }
-  </style>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f0f11">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dashboard">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Dashboard</h1>
-  <div class="cartes">
-    <div class="carte">Sommeil<div class="valeur">7 h 30</div></div>
-    <div class="carte">Pas<div class="valeur">9 200</div></div>
-    <div class="carte">FC repos<div class="valeur">52</div></div>
-    <div class="carte">Stress<div class="valeur">28</div></div>
+  <div class="arc"></div>
+  <div class="in">
+
+    <!-- Bandeau : date, infos utiles, mot du coach -->
+    <header>
+      <p class="dim" id="date">Chargement…</p>
+      <h1 id="titre"></h1>
+      <div class="facts" id="infos"></div>
+      <p class="coach" id="coach"></p>
+      <small>Ce qui fait consensus : au moins 7 h de sommeil par nuit, l’essentiel du volume à basse intensité, une charge qui monte progressivement.</small>
+    </header>
+
+    <main id="page" hidden>
+      <section>
+        <h2>Fraîcheur : repos ou entraînement ?</h2>
+        <div class="form"><b id="fraicheur"></b><svg id="jauge" height="92" role="img" aria-label="Jauge de fraîcheur"></svg></div>
+      </section>
+
+      <section>
+        <h2>Récupération</h2>
+        <div class="four" id="recup"></div>
+        <small style="margin-top:14px">7 derniers jours. Zone claire : ta fourchette habituelle. En rouge : tu en es sorti.</small>
+      </section>
+
+      <section>
+        <h2>Tes 7 prochains jours</h2>
+        <div id="seances"></div>
+        <div class="key" id="legende"></div>
+      </section>
+
+      <section class="duo">
+        <div><h2>Zones des 7 derniers jours</h2><div id="zones"></div></div>
+        <div><h2 id="bloc"></h2><p class="dim" id="raison"></p><div class="wk" id="semaines"></div></div>
+      </section>
+
+      <section>
+        <div class="top"><h2>Condition physique</h2><div>
+          <button id="b6" aria-pressed="true">6 semaines</button>
+          <button id="b12" aria-pressed="false">3 mois</button></div></div>
+        <p id="tip" class="dim"></p>
+        <svg id="c" role="img" aria-label="Condition, fatigue et fraîcheur, avec prévision"></svg>
+        <details><summary>Voir les chiffres</summary>
+          <table><thead><tr><th>Jour</th><th>Condition</th><th>Fatigue</th><th>Fraîcheur</th></tr></thead><tbody id="chiffres"></tbody></table>
+        </details>
+      </section>
+    </main>
+
+    <footer id="pied"></footer>
   </div>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
