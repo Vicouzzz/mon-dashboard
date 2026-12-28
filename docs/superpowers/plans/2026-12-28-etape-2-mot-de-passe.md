@@ -9,4 +9,4 @@
 
 - [x] Task 1 : `coffre.js` et `tests/coffre.test.mjs`
 - [x] Task 2 : `cles.html`, `cles.js`, formulaire de la page, bouton Verrouiller
-- [ ] Task 3 : après création de `cles.json`, chiffrer les données de démonstration et vérifier l'ouverture
+- [x] Task 3 : après création de `cles.json`, chiffrer les données de démonstration et vérifier l'ouverture
