@@ -198,6 +198,11 @@ function panne(erreur) {
 
 try {
   const paquet = await lire('donnees.chiffre.json', true);
-  if (paquet) await ouvrirCoffre(await lire('cles.json'), paquet);
+  const cles = paquet && await lire('cles.json');
+  if (paquet && paquet.serrure !== cles.publique.n) {
+    $('date').textContent = '';
+    $('titre').textContent = 'Ta serrure a changé.';
+    $('coach').textContent = 'Tes données sont encore fermées avec l’ancienne. Demande à Claude de les recharger avec la nouvelle.';
+  } else if (paquet) await ouvrirCoffre(cles, paquet);
   else afficher(await lire('donnees.json')); // pas encore de données chiffrées : démonstration
 } catch (erreur) { panne(erreur); }

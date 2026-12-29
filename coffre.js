@@ -30,7 +30,7 @@ export async function chiffrer(donnees, publique) {
   const brute = hasard(32), iv = hasard(12);
   const aes = await subtle.importKey('raw', brute, 'AES-GCM', false, ['encrypt']);
   const rsa = await subtle.importKey('jwk', publique, RSA, false, ['encrypt']);
-  return { cle: versTexte(await subtle.encrypt(RSA, rsa, brute)), iv: versTexte(iv), contenu: versTexte(await subtle.encrypt({ name: 'AES-GCM', iv }, aes, octets(JSON.stringify(donnees)))) };
+  return { serrure: publique.n, cle: versTexte(await subtle.encrypt(RSA, rsa, brute)), iv: versTexte(iv), contenu: versTexte(await subtle.encrypt({ name: 'AES-GCM', iv }, aes, octets(JSON.stringify(donnees)))) };
 }
 
 export async function dechiffrer(paquet, privee) {

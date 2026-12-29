@@ -22,3 +22,4 @@ test('la clé publiée ne contient pas la clé privée ; la clé ouverte ne sort
   assert.deepEqual(Object.keys(cles.publique).sort(), ['e', 'kty', 'n']);
   assert.equal((await ouvrirCles(cles, phrase)).extractable, false);
 });
+test('le paquet indique la serrure utilisée', async () => assert.equal((await chiffrer({}, cles.publique)).serrure, cles.publique.n));
