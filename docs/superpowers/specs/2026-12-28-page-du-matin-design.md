@@ -32,6 +32,7 @@ La date de dernière mise à jour est toujours visible. Une donnée absente s'af
 - Le projet et la page sont publics ; données et mot du coach sont chiffrés avant l'envoi. Aucune donnée de santé dans le code, les messages d'enregistrement ou les journaux.
 - Chiffrement à deux clés : Claude chiffre avec une clé publique et ne connaît jamais le mot de passe. La clé privée, protégée par le mot de passe, n'est ouverte que dans le navigateur.
 - Mot de passe long exigé : le fichier chiffré est public et son historique aussi. Mot de passe perdu = nouvelles clés, puis données rechargées depuis intervals.icu.
+- **intervals.icu en lecture seule** : le code ne fait que lire (requêtes GET). Aucune modification tant que le coach y planifie les séances.
 - La clé intervals.icu est rangée dans les secrets réseau de l'environnement Claude, jamais dans le projet.
 
 ## Approches étudiées
