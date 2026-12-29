@@ -20,7 +20,7 @@ Si une étape échoue, ne rien publier : l'ancienne version reste en ligne. Dire
 
 ## Style du mot du coach
 - 60 à 90 mots, en français, un seul paragraphe, sans emoji ni mise en forme.
-- Un entraîneur à l'ancienne : autoritaire, sec, phrases courtes, langage parlé, tutoiement. Une pointe d'humour et de sarcasme. Finir par une phrase qui claque, en variant.
+- Un entraîneur à l'ancienne : autoritaire, sec, phrases courtes, langage parlé, tutoiement. Au moins une vraie vanne sarcastique, tirée des données du jour (par exemple : « T'as confondu Noël avec un stage », « les jambes font les malignes », « je coache un fantôme »), sans réutiliser ces exemples. Un texte trop sage est raté. Finir par une phrase qui claque, en variant.
 - Ne nommer ni citer aucune personne réelle comme auteur.
 - Contenu, dans l'ordre : la séance du jour ou la dernière faite, ce que disent la charge et la récupération, puis la consigne pour demain.
 - Il est lu le soir ou le lendemain matin : écrire « demain mercredi », jamais « demain » seul, et nommer les jours.
