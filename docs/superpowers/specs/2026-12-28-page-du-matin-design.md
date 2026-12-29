@@ -20,13 +20,12 @@ La date de dernière mise à jour est toujours visible. Une donnée absente s'af
 - Bloc, dans cet ordre : Repos si la charge de 7 jours est sous 70 % de la moyenne des 4 semaines précédentes ; Reprise si la charge remonte après au moins 7 jours presque sans entraînement ; Intensité si au moins 8 % du temps est en Z5 et plus ; Seuil si au moins 15 % est en Z4 ; Endurance si au moins 75 % est en Z1-Z2 ; sinon Mixte.
 
 ## Mot du coach
-Écrit par Claude chaque soir vers 21 h, 60 à 90 mots : dernière séance, récupération, suite. Ton autoritaire, sec, humour et sarcasme. Il s'appuie seulement sur les données du jour et sur des principes largement admis. Il ne change jamais le programme du coach : il conseille d'en parler. Pas de diagnostic médical, pas de moquerie sur le corps ou le poids. Aucune personne réelle n'est nommée ou citée comme auteur du texte.
+Abandonné le 29 décembre 2026 à la demande de l'utilisateur, pour ne pas consommer le quota Claude. Aucune tâche programmée. Les mentions du mot du coach ailleurs dans ce document sont caduques.
 
 ## Fonctionnement
 - **Page** : GitHub Pages, projet `mon-dashboard`, HTML/CSS/JavaScript simples et modifiables à la main.
 - **Application** : manifeste, icône et nom, installable sur l'écran d'accueil et en plein écran.
-- **Chaque soir vers 21 h** : une tâche programmée Claude lit intervals.icu, calcule, écrit le mot du coach, chiffre le tout et met à jour un seul fichier de données sur GitHub.
-- **À l'ouverture** : la page lit elle-même intervals.icu et actualise les chiffres, aussi quand l'appli revient à l'écran après 5 minutes. La clé est saisie une fois par appareil, gardée dans son navigateur, jamais sur GitHub ; « Verrouiller » l'efface. Le mot du coach reste écrit par la tâche programmée, avec sa date.
+- **À l'ouverture** : la page lit elle-même intervals.icu et actualise les chiffres, aussi quand l'appli revient à l'écran après 5 minutes. La clé est saisie une fois par appareil, gardée dans son navigateur, jamais sur GitHub ; « Verrouiller » l'efface.
 - **Si ça échoue** : la dernière version reste affichée, avec sa date.
 
 ## Confidentialité

@@ -38,7 +38,6 @@ function bandeau(d, passe) {
     if (n >= 0) infos.push(`Prochaine course <strong>${n ? `dans ${n} jour${n > 1 ? 's' : ''}` : 'aujourd’hui'}</strong>`);
   }
   $('infos').innerHTML = infos.map(t => `<span>${t}</span>`).join('');
-  $('coach').textContent = d.coach ?? '';
 }
 
 function jauge(f) {
@@ -149,9 +148,8 @@ const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 
 
 function afficher(d) {
   const passe = d.jours.slice(0, -1); // aujourd'hui n'est pas fini : il ne compte pas dans les bilans
-  $('page').hidden = $('consensus').hidden = false;
+  $('page').hidden = false;
   bandeau(d, passe); recuperation(d.jours); seances(d.prevu); zonesEtBlocs(passe); courbe(d.jours, d.prevu, d.prevision);
-  if (d.coach && !d.demo) $('coachdate').textContent = `Écrit le ${quand(d.coachMaj ?? d.maj)}.`;
   $('etat').textContent = `Dernière mise à jour : ${quand(d.maj)}.${d.demo ? ' Démonstration : tous les chiffres et les séances sont inventés.' : ''}`;
 }
 
@@ -176,14 +174,16 @@ async function lire(fichier, facultatif) {
   return r.json();
 }
 
-// Lecture directe d'intervals.icu à l'ouverture. Le mot du coach vient toujours des données chiffrées.
-function direct(base, retenu) {
+// Lecture directe d'intervals.icu à l'ouverture. La dernière lecture est gardée sur l'appareil pour les moments sans réseau.
+function direct(retenu) {
   let cle, dernier = 0, enCours = false;
   const actualiser = async () => {
     if (!cle || enCours) return;
     enCours = true; $('etat').textContent = 'Actualisation…';
     try {
-      afficher({ ...await importer({ cle }), coach: base.coach, coachMaj: base.maj });
+      const d = await importer({ cle });
+      afficher(d);
+      if (retenu) await memoire('readwrite', m => m.put(d, 'donnees')).catch(() => {});
       dernier = Date.now();
     } finally { enCours = false; }
   };
@@ -216,11 +216,14 @@ function direct(base, retenu) {
 }
 
 async function ouvrirCoffre(cles, paquet) {
-  const montrer = (d, retenu) => { $('verrouiller').hidden = false; afficher(d); direct(d, retenu); };
+  const montrer = (d, retenu) => { $('verrouiller').hidden = false; afficher(d); direct(retenu); };
   $('verrouiller').onclick = async () => { await memoire('readwrite', m => m.clear()).catch(() => {}); location.reload(); };
   // La clé est rangée sous le nom de la clé publique : si les clés changent, l'ancienne ne sert plus.
   const connue = await memoire('readonly', m => m.get(cles.publique.n)).catch(() => null);
-  if (connue) return montrer(await dechiffrer(paquet, connue), true);
+  if (connue) {
+    const base = await dechiffrer(paquet, connue), gardee = await memoire('readonly', m => m.get('donnees')).catch(() => null);
+    return montrer(gardee?.maj > base.maj ? gardee : base, true);
+  }
   $('date').textContent = ''; $('titre').textContent = 'Tes données sont protégées.'; $('serrure').hidden = false;
   $('serrure').onsubmit = async e => {
     e.preventDefault();
@@ -238,10 +241,10 @@ async function ouvrirCoffre(cles, paquet) {
 
 function panne(erreur) {
   console.error(erreur);
-  $('page').hidden = $('consensus').hidden = true;
+  $('page').hidden = true;
   $('date').textContent = $('infos').textContent = '';
   $('titre').textContent = 'Données illisibles.';
-  $('coach').textContent = 'La page n’arrive pas à lire tes données. Vérifie ta connexion, puis recharge.';
+  $('message').textContent = 'La page n’arrive pas à lire tes données. Vérifie ta connexion, puis recharge.';
 }
 
 try {
@@ -250,7 +253,7 @@ try {
   if (paquet && paquet.serrure !== cles.publique.n) {
     $('date').textContent = '';
     $('titre').textContent = 'Ta serrure a changé.';
-    $('coach').textContent = 'Tes données sont encore fermées avec l’ancienne. Demande à Claude de les recharger avec la nouvelle.';
+    $('message').textContent = 'Tes données sont encore fermées avec l’ancienne. Demande à Claude de les recharger avec la nouvelle.';
   } else if (paquet) await ouvrirCoffre(cles, paquet);
   else afficher(await lire('donnees.json')); // pas encore de données chiffrées : démonstration
 } catch (erreur) { panne(erreur); }

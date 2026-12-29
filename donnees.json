@@ -1,5 +1,4 @@
 {"demo":true,"maj":"2026-12-28T06:30","date":"2026-12-28","course":"2027-02-28",
-"coach":"Hier, 2 h d’endurance, charge 83. Propre. Comme quoi, quand tu fais ce qu’on te dit, ça marche. Et derrière, 5 h 50 de sommeil. Bravo, champion. Tu préparais quoi, le championnat du monde de canapé ? C’est en récupérant que tu progresses. Donc aujourd’hui repos, et « juste une petite heure tranquille », c’est pas du repos. Ce soir, 8 h au lit. Demain, 3 × 12 min au seuil : les trois pareil, pas la première en héros et la dernière en touriste. Encore mal dormi ? On allège. Point.",
 "prevu":[
 {"date":"2026-12-28","titre":"Repos","detail":"Récupération complète","etapes":[],"duree":0,"charge":0},
 {"date":"2026-12-29","titre":"Seuil","detail":"3 × 12 min à 97 %, récup 5 min","etapes":[[15,60],[12,97],[5,50],[12,97],[5,50],[12,97],[5,50],[9,55]],"duree":75,"charge":86},
