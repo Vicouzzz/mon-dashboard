@@ -22,12 +22,16 @@ function bandeau(d, passe) {
   $('date').textContent = `${maj(format(d.date, { weekday: 'long', day: 'numeric', month: 'long' }))}, semaine ${numeroSemaine(d.date)}`;
   const lendemain = jourLocal(d.date); lendemain.setDate(lendemain.getDate() + 1);
   const cle = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-  const titre = date => d.prevu.filter(p => p.date === date).map(p => p.titre).join(' et ');
+  const titre = date => {
+    const duJour = d.prevu.filter(p => p.date === date), s = duJour.filter(p => !p.note);
+    return (s.length ? s : duJour.slice(0, 1)).map(p => p.titre).join(' et ');
+  };
   const auj = titre(d.date), dem = titre(cle(lendemain));
   $('titre').textContent = `${auj ? maj(auj) + ' aujourd’hui.' : 'Rien de prévu aujourd’hui.'}${dem ? ` Demain, ${dem}.` : ''}`;
   const charge = somme(d.prevu.map(p => p.charge ?? 0)), avant = somme(passe.slice(-7).map(j => j.charge ?? 0));
+  const sansCharge = d.prevu.filter(p => !p.note && p.duree && p.charge == null).length; // comparer serait faux
   const infos = [`Prévu sur 7 jours <strong>${duree(somme(d.prevu.map(p => p.duree ?? 0)))}</strong>`,
-    `Charge <strong>${Math.round(charge)}</strong>${avant ? `, ${signe(Math.round((charge / avant - 1) * 100))} % par rapport aux 7 derniers jours` : ''}`];
+    `Charge <strong>${Math.round(charge)}</strong>${sansCharge ? `, sans compter ${sansCharge} séance${sansCharge > 1 ? 's' : ''} non chiffrée${sansCharge > 1 ? 's' : ''}` : avant ? `, ${signe(Math.round((charge / avant - 1) * 100))} % par rapport aux 7 derniers jours` : ''}`];
   if (d.course) {
     const n = Math.round((jourLocal(d.course) - jourLocal(d.date)) / 864e5);
     if (n >= 0) infos.push(`Prochaine course <strong>${n ? `dans ${n} jour${n > 1 ? 's' : ''}` : 'aujourd’hui'}</strong>`);
@@ -98,9 +102,9 @@ function zonesEtBlocs(passe) {
   $('semaines').innerHTML = s.map(({ b, debut }) => `<article><div><i style="height:${b.charge / haut * 100}%;background:${COULEUR_BLOC[b.nom]}"></i></div><span>${b.nom === 'Endurance' ? 'Endur.' : b.nom}</span><small>${court(debut)}</small><small>${Math.round(b.charge)}</small></article>`).join('');
 }
 
-function courbe(jours, prevu) {
+function courbe(jours, prevu, prevues) {
   const arrondi = q => { const a = Math.round(q.condition), b = Math.round(q.fatigue); return { date: q.date, a, b, f: a - b }; };
-  const D = [...jours, ...prevision(jours.at(-1), prevu)].map(arrondi), auj = jours.length - 1, fin = D.length - 1;
+  const D = [...jours, ...(prevues ?? prevision(jours.at(-1), prevu))].map(arrondi), auj = jours.length - 1, fin = D.length - 1;
   const svg = $('c'), tous = D.flatMap(q => [q.a, q.b]), pas = 20;
   const bas = Math.floor(Math.min(...tous) / pas) * pas, haut = Math.max(bas + pas, Math.ceil(Math.max(...tous) / pas) * pas);
   let debut, L, x;
@@ -141,7 +145,7 @@ function courbe(jours, prevu) {
 function afficher(d) {
   const passe = d.jours.slice(0, -1); // aujourd'hui n'est pas fini : il ne compte pas dans les bilans
   $('page').hidden = $('consensus').hidden = false;
-  bandeau(d, passe); recuperation(d.jours); seances(d.prevu); zonesEtBlocs(passe); courbe(d.jours, d.prevu);
+  bandeau(d, passe); recuperation(d.jours); seances(d.prevu); zonesEtBlocs(passe); courbe(d.jours, d.prevu, d.prevision);
   const quand = new Date(d.maj).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   $('etat').textContent = `Dernière mise à jour : ${quand}.${d.demo ? ' Démonstration : tous les chiffres et les séances sont inventés.' : ''}`;
 }

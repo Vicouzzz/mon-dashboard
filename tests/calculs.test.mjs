@@ -36,8 +36,9 @@ test('bloc : historique trop court ou sans entraînement', () => {
 test('prévision : la séance du jour compte pour demain, sauf si elle est déjà faite', () => {
   const j = { date: '2026-12-28', condition: 42, fatigue: 42, charge: 0 };
   const p = [{ date: '2026-12-28', charge: 42 }, { date: '2026-12-29', charge: 0 }];
-  assert.ok(Math.abs(prevision(j, p)[0].condition - 43 * 41 / 42) < 1e-9);
-  assert.ok(Math.abs(prevision({ ...j, charge: 42 }, p)[0].condition - 41) < 1e-9);
+  const e = Math.exp(-1 / 42);
+  assert.ok(Math.abs(prevision(j, p)[0].condition - (42 + 42 * (1 - e)) * e) < 1e-9);
+  assert.ok(Math.abs(prevision({ ...j, charge: 42 }, p)[0].condition - 42 * e) < 1e-9);
   assert.equal(prevision(j, p).length, 1);
 });
 test('charge et durée', () => {

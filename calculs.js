@@ -49,15 +49,16 @@ export function bloc(jours) {
   return rep('Mixte', 'Pas de dominante nette cette semaine.');
 }
 
-// Condition (42 jours) et fatigue (7 jours) prévues si le programme est suivi.
+// Condition (42 jours) et fatigue (7 jours) prévues si le programme est suivi. Même formule qu'intervals.icu.
+const K42 = 1 - Math.exp(-1 / 42), K7 = 1 - Math.exp(-1 / 7);
 export function prevision(jour, prevu) {
   const duJour = jour.charge ? 0 : somme(prevu.filter(p => p.date === jour.date).map(p => p.charge ?? 0));
-  let condition = jour.condition + duJour / 42, fatigue = jour.fatigue + duJour / 7;
+  let condition = jour.condition + duJour * K42, fatigue = jour.fatigue + duJour * K7;
   const dates = [...new Set(prevu.map(p => p.date))].filter(d => d > jour.date).sort();
   return dates.map(date => {
     const charge = somme(prevu.filter(p => p.date === date).map(p => p.charge ?? 0));
-    condition += (charge - condition) / 42;
-    fatigue += (charge - fatigue) / 7;
+    condition += (charge - condition) * K42;
+    fatigue += (charge - fatigue) * K7;
     return { date, condition, fatigue };
   });
 }
