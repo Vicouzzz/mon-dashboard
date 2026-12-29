@@ -26,6 +26,7 @@ La date de dernière mise à jour est toujours visible. Une donnée absente s'af
 - **Page** : GitHub Pages, projet `mon-dashboard`, HTML/CSS/JavaScript simples et modifiables à la main.
 - **Application** : manifeste, icône et nom, installable sur l'écran d'accueil et en plein écran.
 - **Chaque matin** : une tâche programmée Claude lit intervals.icu, calcule, écrit le mot du coach, chiffre le tout et met à jour un seul fichier de données sur GitHub.
+- **À l'ouverture** : la page lit elle-même intervals.icu et actualise les chiffres, aussi quand l'appli revient à l'écran après 5 minutes. La clé est saisie une fois par appareil, gardée dans son navigateur, jamais sur GitHub ; « Verrouiller » l'efface. Le mot du coach reste écrit par la tâche programmée, avec sa date.
 - **Si ça échoue** : la dernière version reste affichée, avec sa date.
 
 ## Confidentialité

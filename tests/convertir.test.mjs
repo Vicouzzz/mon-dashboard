@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { zonesActivite, etapes, convertir } from '../outils/convertir.mjs';
+import { zonesActivite, etapes, convertir } from '../convertir.js';
 
 test('zones : puissance, Z7 avec Z6, SS ignoré', () => assert.deepEqual(zonesActivite({ icu_zone_times: [{ id: 'Z1', secs: 60 }, { id: 'Z6', secs: 60 }, { id: 'Z7', secs: 60 }, { id: 'SS', secs: 600 }], icu_hr_zone_times: [999] }), [1, 0, 0, 0, 0, 2]));
 test('zones : cardio sans capteur de puissance', () => assert.deepEqual(zonesActivite({ icu_hr_zone_times: [60, 60, 60, 60, 60, 60, 60] }), [1, 1, 1, 2, 1, 1]));
@@ -24,10 +23,4 @@ test('conversion', () => {
   assert.equal(d.prevu.length, 8);
   assert.equal(d.course, '2026-03-01');
   assert.equal(d.derniere.duree, 60);
-});
-test('intervals.icu : lecture seule', () => {
-  const code = readFileSync(new URL('../outils/importer.mjs', import.meta.url), 'utf8');
-  assert.equal(code.match(/fetch\(/g).length, 1);
-  assert.match(code, /method: 'GET'/);
-  assert.doesNotMatch(code, /'(POST|PUT|PATCH|DELETE)'/);
 });

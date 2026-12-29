@@ -1,6 +1,7 @@
 // Dessine la page à partir de donnees.json. Les règles de calcul sont dans calculs.js.
 import { ETATS, zone, etatFraicheur, fourchette, alerte, minutesParZone, bloc, prevision, duree } from './calculs.js';
 import { ouvrirCles, dechiffrer } from './coffre.js';
+import { importer, CleRefusee } from './intervals.js';
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -102,6 +103,7 @@ function zonesEtBlocs(passe) {
   $('semaines').innerHTML = s.map(({ b, debut }) => `<article><div><i style="height:${b.charge / haut * 100}%;background:${COULEUR_BLOC[b.nom]}"></i></div><span>${b.nom === 'Endurance' ? 'Endur.' : b.nom}</span><small>${court(debut)}</small><small>${Math.round(b.charge)}</small></article>`).join('');
 }
 
+let observateur;
 function courbe(jours, prevu, prevues) {
   const arrondi = q => { const a = Math.round(q.condition), b = Math.round(q.fatigue); return { date: q.date, a, b, f: a - b }; };
   const D = [...jours, ...(prevues ?? prevision(jours.at(-1), prevu))].map(arrondi), auj = jours.length - 1, fin = D.length - 1;
@@ -139,15 +141,18 @@ function courbe(jours, prevu, prevues) {
   $('chiffres').innerHTML = D.filter((q, i) => i > auj || i >= auj - 42 && (auj - i) % 7 === 0).map(q => `<tr><td>${court(q.date)}</td><td>${q.a}</td><td>${q.b}</td><td>${signe(q.f)}</td></tr>`).join('');
   const f = D[auj].f;
   $('fraicheur').textContent = signe(f); dire(auj); periode(42);
-  const observateur = new ResizeObserver(() => { dessiner(); jauge(f); }); observateur.observe(svg);
+  observateur?.disconnect();
+  observateur = new ResizeObserver(() => { dessiner(); jauge(f); }); observateur.observe(svg);
 }
+
+const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 function afficher(d) {
   const passe = d.jours.slice(0, -1); // aujourd'hui n'est pas fini : il ne compte pas dans les bilans
   $('page').hidden = $('consensus').hidden = false;
   bandeau(d, passe); recuperation(d.jours); seances(d.prevu); zonesEtBlocs(passe); courbe(d.jours, d.prevu, d.prevision);
-  const quand = new Date(d.maj).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  $('etat').textContent = `Dernière mise à jour : ${quand}.${d.demo ? ' Démonstration : tous les chiffres et les séances sont inventés.' : ''}`;
+  if (d.coach && !d.demo) $('coachdate').textContent = `Écrit le ${quand(d.coachMaj ?? d.maj)}.`;
+  $('etat').textContent = `Dernière mise à jour : ${quand(d.maj)}.${d.demo ? ' Démonstration : tous les chiffres et les séances sont inventés.' : ''}`;
 }
 
 // Mémoire de l'appareil : on y garde une clé qui ne peut pas être exportée, jamais le mot de passe.
@@ -171,12 +176,51 @@ async function lire(fichier, facultatif) {
   return r.json();
 }
 
+// Lecture directe d'intervals.icu à l'ouverture. Le mot du coach vient toujours des données chiffrées.
+function direct(base, retenu) {
+  let cle, dernier = 0, enCours = false;
+  const actualiser = async () => {
+    if (!cle || enCours) return;
+    enCours = true; $('etat').textContent = 'Actualisation…';
+    try {
+      afficher({ ...await importer({ cle }), coach: base.coach, coachMaj: base.maj });
+      dernier = Date.now();
+    } finally { enCours = false; }
+  };
+  const echec = e => {
+    console.error(e);
+    $('etat').textContent = e instanceof CleRefusee ? 'Ta clé intervals.icu n’est plus acceptée.' : 'Actualisation impossible pour l’instant : tu vois les dernières données reçues.';
+    if (e instanceof CleRefusee) $('activer').hidden = false;
+  };
+  $('activer').onclick = () => { $('activer').hidden = true; $('direct').hidden = false; $('cle').focus(); };
+  $('direct').onsubmit = async e => {
+    e.preventDefault();
+    const bouton = $('direct').querySelector('button'); bouton.disabled = true; $('refuscle').textContent = 'Vérification…';
+    cle = $('cle').value.trim();
+    try {
+      await actualiser();
+      if (retenu) await memoire('readwrite', m => m.put(cle, 'intervals')).catch(() => {});
+      $('cle').value = $('refuscle').textContent = ''; $('direct').hidden = true;
+    } catch (erreur) {
+      cle = null; console.error(erreur); $('etat').textContent = '';
+      $('refuscle').textContent = erreur instanceof CleRefusee ? 'Clé refusée. Vérifie que tu l’as copiée en entier.' : 'intervals.icu ne répond pas. Réessaie dans un instant.';
+    }
+    bouton.disabled = false;
+  };
+  // Une appli de téléphone reste ouverte en arrière-plan : on actualise aussi quand elle revient à l'écran.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - dernier > 5 * 60e3) actualiser().catch(echec); });
+  memoire('readonly', m => m.get('intervals')).catch(() => null).then(c => {
+    if (!c) { $('activer').hidden = false; return; }
+    cle = c; return actualiser();
+  }).catch(echec);
+}
+
 async function ouvrirCoffre(cles, paquet) {
-  const montrer = d => { $('verrouiller').hidden = false; afficher(d); };
+  const montrer = (d, retenu) => { $('verrouiller').hidden = false; afficher(d); direct(d, retenu); };
   $('verrouiller').onclick = async () => { await memoire('readwrite', m => m.clear()).catch(() => {}); location.reload(); };
   // La clé est rangée sous le nom de la clé publique : si les clés changent, l'ancienne ne sert plus.
   const connue = await memoire('readonly', m => m.get(cles.publique.n)).catch(() => null);
-  if (connue) return montrer(await dechiffrer(paquet, connue));
+  if (connue) return montrer(await dechiffrer(paquet, connue), true);
   $('date').textContent = ''; $('titre').textContent = 'Tes données sont protégées.'; $('serrure').hidden = false;
   $('serrure').onsubmit = async e => {
     e.preventDefault();
@@ -186,8 +230,8 @@ async function ouvrirCoffre(cles, paquet) {
     catch { $('refus').textContent = 'Mauvais mot de passe.'; bouton.disabled = false; $('motdepasse').select(); return; }
     try {
       const donnees = await dechiffrer(paquet, cle);
-      if ($('retenir').checked) await memoire('readwrite', m => { m.clear(); return m.put(cle, cles.publique.n); }).catch(() => {});
-      $('motdepasse').value = ''; $('serrure').hidden = true; montrer(donnees);
+      if ($('retenir').checked) await memoire('readwrite', m => m.put(cle, cles.publique.n)).catch(() => {});
+      $('motdepasse').value = ''; $('serrure').hidden = true; montrer(donnees, $('retenir').checked);
     } catch (erreur) { $('serrure').hidden = true; panne(erreur); }
   };
 }
